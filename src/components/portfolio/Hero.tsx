@@ -147,10 +147,10 @@ export function Hero() {
 
           <div className="flex items-center justify-center lg:justify-start gap-3">
             {[
-              { icon: Github, href: "https://github.com", label: "GitHub" },
-              { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
-              { icon: Code2, href: "https://leetcode.com", label: "LeetCode" },
-              { icon: Globe, href: "https://app.netlify.com", label: "Netlify" },
+              { icon: Github, href: "https://github.com/sanjanathakur11", label: "GitHub" },
+              { icon: Linkedin, href: "https://www.linkedin.com/in/sanjana-thakur-92128b269/", label: "LinkedIn" },
+              { icon: Code2, href: "https://leetcode.com/u/sanjana93/", label: "LeetCode" },
+              { icon: Globe, href: "https://app.netlify.com/teams/sanjanathakur-bee/projects", label: "Netlify" },
             ].map(({ icon: Icon, href, label }) => (
               <a
                 key={label}

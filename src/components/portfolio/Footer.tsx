@@ -38,10 +38,10 @@ export function Footer() {
           </div>
           <div className="flex gap-3">
             {[
-              { icon: Github, href: "https://github.com" },
-              { icon: Linkedin, href: "https://linkedin.com" },
-              { icon: Code2, href: "https://leetcode.com" },
-              { icon: Globe, href: "https://app.netlify.com" },
+              { icon: Github, href: "https://github.com/sanjanathakur11" },
+              { icon: Linkedin, href: "https://www.linkedin.com/in/sanjana-thakur-92128b269/" },
+              { icon: Code2, href: "https://leetcode.com/u/sanjana93/" },
+              { icon: Globe, href: "https://app.netlify.com/teams/sanjanathakur-bee/projects" },
             ].map(({ icon: Icon, href }, i) => (
               <a
                 key={i}

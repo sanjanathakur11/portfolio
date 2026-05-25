@@ -10,7 +10,7 @@ functions = "netlify/functions"
 
 # Environment variables
 [build.environment]
-NODE_VERSION = "20"
+NODE_VERSION = "22"
 NODE_ENV = "production"
 
 # Redirect all non-file routes to index.html for client-side routing

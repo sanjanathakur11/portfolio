@@ -16,7 +16,7 @@ const projects = [
     desc: "A real-time weather application displaying live temperature, humidity, and weather conditions using API integration.",
     image: weather,
 
-    live: "weatherapp-san.netlify.app",
+    live: "https://weatherapp-san.netlify.app/",
     github: "https://github.com/sanjanathakur11/Weather-App",
   },
 
@@ -58,7 +58,7 @@ const projects = [
     desc: "A full-stack e-commerce platform with product management and shopping cart functionality.",
     image: commerce,
 
-    live: "san-e-commerce.netlify.app",
+    live: "https://san-e-commerce.netlify.app/",
     github: "https://github.com/sanjanathakur11/e-commerce",
   },
 
@@ -68,7 +68,7 @@ const projects = [
     desc: "A dynamic movie review app with real-time movie information.",
     image: movie,
 
-    live: "react-movie-review-san.netlify.app",
+    live: "https://react-movie-review-san.netlify.app/",
     github: "https://github.com/sanjanathakur11/Movie-Review",
   },
 

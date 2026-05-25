@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { toast } from "sonner";
 import { z } from "zod";
 import { SectionHeading } from "./SectionHeading";
+
 import {
   Mail,
   MapPin,
@@ -11,6 +13,7 @@ import {
   Github,
   Twitter,
 } from "lucide-react";
+
 import { sendContactEmail } from "@/lib/emailjs";
 
 const contactSchema = z.object({
@@ -22,6 +25,9 @@ const contactSchema = z.object({
 
 export function Contact() {
   const [loading, setLoading] = useState(false);
+
+  const { executeRecaptcha } =
+    useGoogleReCaptcha();
 
   const onSubmit = async (
     e: React.FormEvent<HTMLFormElement>
@@ -40,8 +46,15 @@ export function Contact() {
 
     if (!parsed.success) {
       toast.error(
-        parsed.error.issues[0]?.message ??
-          "Please check the form"
+        parsed.error.issues[0]?.message ||
+        "Please check the form"
+      );
+      return;
+    }
+
+    if (!executeRecaptcha) {
+      toast.error(
+        "reCAPTCHA not loaded"
       );
       return;
     }
@@ -49,20 +62,31 @@ export function Contact() {
     setLoading(true);
 
     try {
-      await sendContactEmail(parsed.data);
+      const captchaToken =
+        await executeRecaptcha(
+          "contact_form"
+        );
+
+      await sendContactEmail({
+        ...parsed.data,
+        captchaToken,
+      });
 
       toast.success(
-        "Message sent! I'll get back to you soon."
+        "Message sent successfully!"
       );
 
       formEl.reset();
+
     } catch (err) {
-      const msg =
+      console.error(err);
+
+      toast.error(
         err instanceof Error
           ? err.message
-          : "Failed to send message";
+          : "Failed to send message"
+      );
 
-      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -85,15 +109,12 @@ export function Contact() {
               </span>
             </>
           }
-          description="Open to new opportunities, projects, internships, and collaborations. Feel free to reach out — I'd be happy to connect."
+          description="Open to new opportunities, projects, internships, and collaborations."
         />
 
         <div className="glass rounded-[2rem] p-8 grid md:grid-cols-2 gap-10">
 
-          {/* Left Side */}
-
           <div className="space-y-5">
-
             {[
               {
                 icon: Mail,
@@ -110,74 +131,27 @@ export function Contact() {
                 title: "Location",
                 value: "Bhubaneswar, Odisha, India",
               },
-            ].map(
-              ({
-                icon: Icon,
-                title,
-                value,
-              }) => (
-                <div
-                  key={title}
-                  className="flex items-center gap-4 glass rounded-2xl p-4"
-                >
-                  <div className="size-14 rounded-xl bg-brand-primary/15 grid place-items-center text-brand-primary">
-                    <Icon className="size-6" />
+            ].map(({ icon: Icon, title, value }) => (
+              <div
+                key={title}
+                className="flex items-center gap-4 glass rounded-2xl p-4"
+              >
+                <div className="size-14 rounded-xl bg-brand-primary/15 grid place-items-center text-brand-primary">
+                  <Icon className="size-6" />
+                </div>
+
+                <div>
+                  <div className="text-muted-foreground text-sm">
+                    {title}
                   </div>
 
-                  <div>
-                    <div className="text-muted-foreground text-sm">
-                      {title}
-                    </div>
-
-                    <div className="font-semibold">
-                      {value}
-                    </div>
+                  <div className="font-semibold">
+                    {value}
                   </div>
                 </div>
-              )
-            )}
-
-            {/* Social Links */}
-
-            <div className="pt-4">
-              <h4 className="font-semibold mb-4">
-                Connect with me
-              </h4>
-
-              <div className="flex gap-4">
-
-                <a
-                  href="https://www.linkedin.com/in/sanjana-thakur-92128b269/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="size-12 rounded-xl bg-brand-primary/15 grid place-items-center hover:bg-brand-primary transition-all"
-                >
-                  <Linkedin className="size-5" />
-                </a>
-
-                <a
-                  href="https://github.com/sanjanathakur11"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="size-12 rounded-xl bg-brand-primary/15 grid place-items-center hover:bg-brand-primary transition-all"
-                >
-                  <Github className="size-5" />
-                </a>
-
-                <a
-                  href="https://x.com/SanjanaTha67754"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="size-12 rounded-xl bg-brand-primary/15 grid place-items-center hover:bg-brand-primary transition-all"
-                >
-                  <Twitter className="size-5" />
-                </a>
-
               </div>
-            </div>
+            ))}
           </div>
-
-          {/* Form */}
 
           <form
             onSubmit={onSubmit}
@@ -201,7 +175,7 @@ export function Contact() {
             <Input
               name="subject"
               label="Subject"
-              placeholder="Project discussion, internship, etc."
+              placeholder="Project discussion"
               required
             />
 
@@ -214,15 +188,15 @@ export function Contact() {
                 name="message"
                 rows={5}
                 required
-                placeholder="Tell me about your project or idea..."
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-brand-primary focus:bg-white/10 transition-colors resize-none text-sm"
+                placeholder="Tell me about your project..."
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-brand-primary py-4 rounded-xl font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition-all"
+              className="w-full bg-brand-primary py-4 rounded-xl font-semibold flex items-center justify-center gap-2"
             >
               <Send className="size-4" />
 
@@ -230,8 +204,8 @@ export function Contact() {
                 ? "Sending..."
                 : "Send Message"}
             </button>
-          </form>
 
+          </form>
         </div>
       </div>
     </section>
@@ -252,7 +226,7 @@ function Input({
 
       <input
         {...props}
-        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-brand-primary focus:bg-white/10 transition-colors text-sm"
+        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3"
       />
     </div>
   );

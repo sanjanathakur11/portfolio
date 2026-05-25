@@ -1,0 +1,43 @@
+# Netlify Configuration for TanStack Start Portfolio
+
+[build]
+# Build command to generate the dist folder
+command = "npm run build"
+# Client-side output directory
+publish = "dist/client"
+# Directory for Netlify Functions
+functions = "netlify/functions"
+
+# Environment variables
+[build.environment]
+NODE_VERSION = "20"
+NODE_ENV = "production"
+
+# Redirect all non-file routes to index.html for client-side routing
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+
+# Cache rules for static assets
+[[headers]]
+for = "/assets/*"
+[headers.values]
+Cache-Control = "public, immutable, max-age=31536000"
+
+# Cache rules for fonts
+[[headers]]
+for = "/*.woff"
+[headers.values]
+Cache-Control = "public, immutable, max-age=31536000"
+
+[[headers]]
+for = "/*.woff2"
+[headers.values]
+Cache-Control = "public, immutable, max-age=31536000"
+
+# Prevent caching of HTML
+[[headers]]
+for = "/*.html"
+[headers.values]
+Cache-Control = "public, max-age=3600"

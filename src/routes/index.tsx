@@ -18,28 +18,26 @@ import { AnimatedBackground } from "@/components/portfolio/AnimatedBackground";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "Sanjana Thakur — Portfolio" },
-      {
-        name: "description",
-        content:
-          "Portfolio of Sanjana Kumari Thakur, B.Tech CSE student and Full Stack Developer building thoughtful, performant web experiences.",
-      },
-      { property: "og:title", content: "Sanjana Thakur — Portfolio" },
-      {
-        property: "og:description",
-        content:
-          "Premium portfolio showcasing full-stack projects, skills, and achievements.",
-      },
-    ],
-    links: [
+  meta: [
+    {
+      title: "Sanjana Kumari Thakur | Portfolio"
+    },
+
+    {
+      name: "description",
+      content:
+        "Explore full stack projects, publications, skills and achievements of Sanjana Kumari Thakur."
+    }
+  ],
+
+  links: [
     {
       rel: "icon",
       type: "image/png",
-      href: "/image.png",
-    },
-  ],
-  }),
+      href: "/image.png"
+    }
+  ]
+}),
   component: Index,
 });
 

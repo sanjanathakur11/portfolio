@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import {
   Outlet,
   Link,
@@ -134,31 +133,12 @@ function RootComponent() {
   const { queryClient } =
     Route.useRouteContext();
 
-  const recaptchaKey =
-    import.meta.env
-      .VITE_RECAPTCHA_SITE_KEY;
-
-  // TEMP DEBUG
-  console.log(
-    "reCAPTCHA KEY:",
-    recaptchaKey
-  );
-
   return (
     <QueryClientProvider
       client={queryClient}
     >
       <ThemeProvider>
-        <GoogleReCaptchaProvider
-          reCaptchaKey={recaptchaKey}
-          scriptProps={{
-            async: true,
-            defer: true,
-            appendTo: "head",
-          }}
-        >
-          <Outlet />
-        </GoogleReCaptchaProvider>
+        <Outlet />
       </ThemeProvider>
     </QueryClientProvider>
   );

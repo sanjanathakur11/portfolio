@@ -1,19 +1,9 @@
-import { useState } from "react";
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { useRef, useState } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 import { toast } from "sonner";
 import { z } from "zod";
 import { SectionHeading } from "./SectionHeading";
-
-import {
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-  Linkedin,
-  Github,
-  Twitter,
-} from "lucide-react";
-
+import { Mail, MapPin, Phone, Send } from "lucide-react";
 import { sendContactEmail } from "@/lib/emailjs";
 
 const contactSchema = z.object({
@@ -25,14 +15,12 @@ const contactSchema = z.object({
 
 export function Contact() {
   const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
 
-  const { executeRecaptcha } =
-    useGoogleReCaptcha();
-
-  const onSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
 
     const formEl = e.currentTarget;
     const fd = new FormData(formEl);
@@ -45,75 +33,55 @@ export function Contact() {
     });
 
     if (!parsed.success) {
-      toast.error(
-        parsed.error.issues[0]?.message ||
-        "Please check the form"
-      );
+      toast.error(parsed.error.issues[0]?.message || "Please check the form");
       return;
     }
 
-    if (!executeRecaptcha) {
-      toast.error(
-        "reCAPTCHA not loaded"
-      );
+    const token = captchaToken || recaptchaRef.current?.getValue();
+    if (!token) {
+      toast.error("Please verify the reCAPTCHA before sending.");
       return;
     }
 
     setLoading(true);
 
     try {
-      const captchaToken =
-        await executeRecaptcha(
-          "contact_form"
-        );
-
       await sendContactEmail({
         ...parsed.data,
-        captchaToken,
+        captchaToken: token,
       });
 
-      toast.success(
-        "Message sent successfully!"
-      );
-
+      toast.success("Message sent successfully!");
       formEl.reset();
+      recaptchaRef.current?.reset();
+      setCaptchaToken(null);
+    } catch (err: any) {
+      console.error("Send error:", err);
 
-    } catch (err) {
-      console.error(err);
+      const errorMessage =
+        err?.text ||
+        (err instanceof Error ? err.message : "Failed to send message");
 
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "Failed to send message"
-      );
-
+      toast.error(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <section
-      id="contact"
-      className="py-24 sm:py-28 px-5 sm:px-6"
-    >
+    <section id="contact" className="py-24 sm:py-28 px-5 sm:px-6">
       <div className="max-w-6xl mx-auto">
-
         <SectionHeading
           eyebrow="Get In Touch"
           title={
             <>
-              Let's work{" "}
-              <span className="gradient-text">
-                Together
-              </span>
+              Let's work <span className="gradient-text">Together</span>
             </>
           }
           description="Open to new opportunities, projects, internships, and collaborations."
         />
 
         <div className="glass rounded-[2rem] p-8 grid md:grid-cols-2 gap-10">
-
           <div className="space-y-5">
             {[
               {
@@ -141,28 +109,15 @@ export function Contact() {
                 </div>
 
                 <div>
-                  <div className="text-muted-foreground text-sm">
-                    {title}
-                  </div>
-
-                  <div className="font-semibold">
-                    {value}
-                  </div>
+                  <div className="text-muted-foreground text-sm">{title}</div>
+                  <div className="font-semibold">{value}</div>
                 </div>
               </div>
             ))}
           </div>
 
-          <form
-            onSubmit={onSubmit}
-            className="space-y-4"
-          >
-            <Input
-              name="name"
-              label="Name"
-              placeholder="Your name"
-              required
-            />
+          <form onSubmit={onSubmit} className="space-y-4">
+            <Input name="name" label="Name" placeholder="Your name" required />
 
             <Input
               name="email"
@@ -193,18 +148,24 @@ export function Contact() {
               />
             </div>
 
+            <div className="pt-1">
+              <ReCAPTCHA
+                ref={recaptchaRef}
+                sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                theme="dark"
+                onChange={(token) => setCaptchaToken(token)}
+                onExpired={() => setCaptchaToken(null)}
+              />
+            </div>
+
             <button
               type="submit"
-              disabled={loading}
-              className="w-full bg-brand-primary py-4 rounded-xl font-semibold flex items-center justify-center gap-2"
+              disabled={loading || !captchaToken}
+              className="w-full bg-brand-primary py-4 rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Send className="size-4" />
-
-              {loading
-                ? "Sending..."
-                : "Send Message"}
+              {loading ? "Sending..." : "Send Message"}
             </button>
-
           </form>
         </div>
       </div>
@@ -215,9 +176,7 @@ export function Contact() {
 function Input({
   label,
   ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & {
-  label: string;
-}) {
+}: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <div>
       <label className="block text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">

@@ -22,6 +22,7 @@ dist-ssr
 
 # Environment
 *.local
+!.env.local
 .env
 .dev.vars
 
